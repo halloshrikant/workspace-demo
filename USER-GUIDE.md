@@ -1,65 +1,51 @@
-# User guide — Claude + GitHub/Confluence MCP
+# User guide — Claude Code with GitHub and Confluence MCP
 
-This repository is the lightweight entry point for Colleague Assist architecture queries. It does not contain the source repositories or connect MCP servers by itself.
+## User flow
 
-## What to open
-
-For the remote-MCP workflow, clone and open **only `workspace-demo`** in VS Code. You do not need to clone every source repository if your Claude client has working GitHub MCP access to them.
-
-- `workspace-demo`: this guide and Claude project instructions.
-- `ca-home`: central registry and workflow contracts, fetched remotely through GitHub MCP.
-- `ai-diagrams`: diagram catalog and source files, fetched remotely through GitHub MCP.
-- Confluence: page content fetched remotely through the configured Confluence MCP.
-
-The `colleague-assist.code-workspace` file is an optional local multi-repository workflow. It references sibling local clones; it does not fetch remote GitHub content or connect MCP servers.
-
-## One-time setup
-
-1. Open a terminal in your approved GCP workstation.
-2. Clone this repo:
+1. Configure approved GitHub and Confluence MCP servers in Claude Code on the workstation (one-time, typically admin/platform-provided).
+2. Clone only this repository:
 
    ```bash
    git clone https://github.com/halloshrikant/workspace-demo.git
-   code workspace-demo
+   cd workspace-demo
+   code .
    ```
 
-3. Use your approved Claude extension/client in VS Code and sign in using the approved method.
-4. Check with your workstation administrator for the configured GitHub and Confluence MCP servers. Confirm they expose **read/search** tools and the authenticated identity can access the required repos/pages.
-5. In Claude, check that the MCP tools are listed and available. Follow your workstation's approved MCP setup; do not paste access tokens into chat or commit credentials.
-6. If using Claude Code, confirm that project instructions from `CLAUDE.md` are loaded (or explicitly ask Claude to read it). Other Claude extensions may use different instruction-file conventions; if unsure, paste the request template below.
+3. Start Claude Code in this project. It reads the local root `CLAUDE.md`.
+4. Ask a task in natural language, naming a unique diagram/view, ADR, page, or registered service/use case.
+5. Claude uses MCP to retrieve only the sources required by the selected use case, then cites them.
 
-MCP tools provide remote access; project instructions describe how to use that access. Neither one grants the other: a `CLAUDE.md` file cannot provide GitHub/Confluence permissions, and an MCP server does not automatically follow the repository registry unless the agent is instructed to consult it.
+You do not need to clone `ca-home` or `ai-diagrams` when GitHub MCP can read them. The root `CLAUDE.md` explicitly tells Claude to fetch their remote `CLAUDE.md` guidance and registry/catalog. This is an instructed tool workflow, not an automatic chain of nested instruction files. If GitHub MCP is unavailable or lacks permission, this workflow cannot fetch those repositories.
 
-## First query: intent resolver diagram
+## Verify MCP once
 
-Paste this in Claude Chat:
+Ask Claude:
 
-> Follow the workflow in this workspace's `CLAUDE.md`. Use the GitHub MCP read/search tools to read `halloshrikant/ca-home/registry/repos.yaml`, `halloshrikant/ca-home/registry/use-cases.yaml`, and `halloshrikant/ai-diagrams/catalog/diagrams.yaml`. Resolve the unique design name “intent resolver”. Then read only the selected diagram source and its adjacent README from `halloshrikant/ai-diagrams`. Explain the purpose, flow, and component one-liners. State the pattern ID, diagram ID, title, status, and source path. Do not list unrelated diagrams. Say which sources you could not access.
+> List the GitHub and Confluence MCP tools available in this session. Do not access any content yet.
 
-Expected selection with the current catalog: Pattern `PAT-006`, diagram `CA-P6-INTENT`. It is marked proposed/illustrative. It shows an AI intent resolver/router selecting among distinct external HR, Legal, or Location Strategy agents, with a clarification path. Pattern 6 has three views, so the phrase “show Pattern 6” alone should result in a short clarification question—not all three full diagrams.
+If the needed read/search tools are not listed, ask your workstation administrator to configure them. Never put tokens in this repo or a prompt.
 
-## Reusable query template
+## First query: intent resolver
 
-> Follow this workspace's `CLAUDE.md`. Use the GitHub/Confluence MCP tools to consult the central registry and use-case definition before retrieving sources. Task: `<task>`. Scope: `<repository, diagram ID/name, ADR URL, Confluence page, or service set>`. Read only the sources required by that use case. Cite source links and access date where applicable. If a source is inaccessible or the selection is ambiguous, stop and tell me; do not guess. Do not modify or save source content unless I explicitly ask.
+> Follow this workspace's `CLAUDE.md`. Use GitHub MCP to fetch and read `CLAUDE.md` and `registry/use-cases.yaml` from `halloshrikant/ca-home`, then fetch `CLAUDE.md` and `catalog/diagrams.yaml` from `halloshrikant/ai-diagrams`. Resolve the unique view name `intent resolver`; read only its diagram source and adjacent README. Explain purpose, flow, and component descriptions. Report IDs, status, path, source links, and access limitations. Do not include unrelated diagrams.
 
-Examples:
+Expected selection: `PAT-006` / `CA-P6-INTENT`, proposed/illustrative. Pattern 6 uses an AI intent resolver/router to direct a request to distinct external HR, Legal, or Location Strategy agents, with a clarification path. It does not include DFCX. Verify against the live sources rather than treating this expected result as a substitute for tool access.
 
-- **Diagram:** “Explain the intent resolver view in Pattern 6.”
-- **ADR review:** “Review `<ADR URL>` against `CA-P6-INTENT` for `<question>`. Do not edit the ADR or diagram.”
-- **Team / ways of working:** “Summarize `<Confluence page URL>`. Use only the page content available through Confluence MCP, cite the page and access date, and do not copy it into a repository.”
-- **Service health:** “Run the approved read-only health-check use case for `<registered service IDs>`. Use only registered endpoints, report check time and result, and do not probe unlisted hosts.” This requires an approved health-check MCP/tool and a registered service inventory; GitHub and Confluence MCP alone do not perform live health checks.
-- **Domain onboarding:** “Use the registered onboarding checklist for `<domain>`. Retrieve only the checklist and explicitly named CA sources; separate confirmed items from unknowns.”
+## Pattern-only ambiguity
 
-## Adding repositories and use cases
+> Show Pattern 6.
 
-Maintain the canonical inventory and workflow definitions in `ca-home`, not by copying all source material here. For each new repository, register its purpose, type, tier, agent role, source ownership, contracts/specs, and dependencies in `ca-home/registry/repos.yaml`. For each workflow, add triggers, required inputs, source selection, ambiguity behavior, output sections, and save policy to `ca-home/registry/use-cases.yaml`.
+Expected behavior: ask which view—steering agent, intent resolver, or cross-agent orchestration. Do not return all diagrams. The same applies to Pattern 5, which has two views.
 
-A registry is a routing specification, not an automatic integration. The relevant MCP server must be configured, authenticated, and capable of reading the requested source. Use `workspace-demo` as the user guide and entry point; use MCP to retrieve current remote content on demand.
+## Common tasks
 
-## Troubleshooting
+- **ADR review:** “Review `<ADR URL>` against `<unique diagram ID/view>` for `<question>`. Retrieve the ADR and selected diagram only, cite sources, separate design intent from implementation, and do not edit.”
+- **Team / ways of working:** “Summarize `<Confluence page URL>` using Confluence MCP. Cite page and access date. Do not copy content into a repo or infer missing roles.”
+- **Health check:** “Run the approved read-only check for `<registered service IDs>`.” Requires a dedicated authorized health-check MCP/tool and registered endpoints; GitHub/Confluence MCP do not perform live health checks. Never probe arbitrary hosts.
+- **Domain onboarding:** “Use the registered onboarding checklist for `<domain>`, retrieve only that checklist and explicitly scoped CA sources, and distinguish complete from unknown.”
 
-- **No GitHub/Confluence tools shown:** ask the workstation admin to confirm MCP configuration and restart/reload the Claude client as their setup requires.
-- **Permission denied / no page found:** check access for the MCP-authenticated identity; do not assume public links grant access to private sources.
-- **Agent answers without citing sources:** ask it to list the exact files/pages read and retry with the reusable query template.
-- **Diagram not visually rendered:** use a Mermaid preview for `.mmd` or a draw.io-compatible viewer for `.drawio`. MCP text retrieval is not a diagram renderer.
-- **Instructions not applied:** explicitly ask the agent to read `CLAUDE.md` and `ca-home/AGENTS.md`; confirm the current extension supports those files.
+## Scaling
+
+Register each verified repository and ownership boundary in `ca-home/registry/repos.yaml`. Add each workflow's triggers, required inputs, source selection, ambiguity handling, outputs, and save policy to `ca-home/registry/use-cases.yaml`. Put specific source guidance in that source repo's `CLAUDE.md`. The local root `CLAUDE.md` remains the entry point and tells Claude which remote guidance/registry to retrieve via MCP.
+
+A registry is a routing specification, not an MCP server. Every source still requires an appropriate configured server, authenticated identity, permission, and read/search tools.

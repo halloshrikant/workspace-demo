@@ -1,22 +1,26 @@
 # Workspace instructions for Claude Code
 
-This repository is the user-facing entry point for Colleague Assist architecture questions. Read `USER-GUIDE.md` for setup, use cases, and query examples.
+This cloned repository is the **single local entry point** for Colleague Assist queries. Claude Code loads this root `CLAUDE.md` for the local project. Remote repositories' instruction files are not automatically loaded just because they are named here; fetch and read them through GitHub MCP as instructed below.
 
-## Source discovery
-- Use GitHub MCP to consult `halloshrikant/ca-home/registry/repos.yaml` and `registry/use-cases.yaml` before cross-repository tasks.
-- Use GitHub MCP to fetch only the repositories/files selected by the registered use case. Repository links do not grant permissions; report inaccessible sources.
-- Use Confluence MCP only for the specific page supplied or uniquely identified by the use case. Never copy team or ways-of-working content into public repositories.
-- MCP server availability and permissions are external prerequisites. Do not claim a source was read unless a tool actually returned its content.
+## Required remote bootstrap for CA work
+For a Colleague Assist architecture or information query:
 
-## Diagram selection
-- Read `halloshrikant/ai-diagrams/catalog/diagrams.yaml` first.
-- Resolve an exact diagram ID or unique design name, then read only that diagram and its adjacent README.
-- Pattern 5 and Pattern 6 each have multiple views. If the user names only the pattern, ask which view; do not return all diagrams.
-- Pattern 6 has external-agent views and does not include DFCX. Pattern 5 has the two DFCX flows documented in the catalog.
-- Report ID/title/status/path and cite sources. Sample designs are proposed/illustrative, not verified production architecture.
+1. Use the configured GitHub MCP read tools to fetch `CLAUDE.md`, `registry/repos.yaml`, and `registry/use-cases.yaml` from `halloshrikant/ca-home` (branch `main`). Read the remote `CLAUDE.md` as task guidance; do not assume Claude Code auto-discovered it.
+2. Select the matching use case and collect required inputs. If the task or source is ambiguous, ask a concise clarification.
+3. Fetch only the registered source files needed for that use case. For diagram queries, fetch `CLAUDE.md` and `catalog/diagrams.yaml` from `halloshrikant/ai-diagrams`, resolve one diagram, then fetch only its source and adjacent README.
+4. For Confluence workflows, use the configured Confluence MCP tools and only the user-supplied or uniquely registered page. GitHub MCP does not provide Confluence access.
+5. Cite the source URL/path and state any inaccessible sources. Never claim to have read material unless a tool returned it.
 
-## General rules
-- Separate decisions, design intent, implementation evidence, and generated analysis.
-- Never invent missing sources, system behavior, owners, status, or team details.
-- Use read-only access by default. Do not edit repositories or Confluence pages unless explicitly asked.
-- Follow `USER-GUIDE.md` for use-case inputs, output behavior, and health-check limitations.
+If the relevant MCP server/tool is unavailable, stop and explain that requirement; do not silently substitute guesses or dump local registry summaries as if remote sources were checked.
+
+## Diagram selection and evidence
+- Pattern 5 and Pattern 6 each contain multiple views. A pattern-only query must ask the user which view. A unique view name such as `intent resolver` selects one diagram.
+- Pattern 6 is external-agent routing/orchestration and has no DFCX. Pattern 5 contains the two DFCX patterns documented in the remote catalog.
+- State pattern ID, diagram ID/title/status/path. Use component summaries from the selected sidecar only.
+- Samples are proposed/illustrative, not validated production architecture.
+- Separate ADR decisions, design intent, inspected implementation, and generated RepoSwarm analysis.
+- Default to read-only. Do not edit GitHub or Confluence sources unless explicitly requested.
+- Do not copy Confluence team or ways-of-working content into public repositories.
+
+## MCP and access boundary
+`CLAUDE.md` provides instructions; MCP servers provide tools and authenticated access. Instructions do not configure MCP, grant permissions, or guarantee a tool exists. Confirm GitHub and Confluence read tools are available in the active Claude Code session. Use only least-privilege, approved access.
