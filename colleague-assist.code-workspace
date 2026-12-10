@@ -1,0 +1,17 @@
+{
+  "folders": [
+    {
+      "name": "CA Home — registry and workflows",
+      "path": "../ca-home"
+    },
+    {
+      "name": "CA Diagrams — catalog and sources",
+      "path": "../ai-diagrams"
+    }
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/.git": true
+    }
+  }
+}
